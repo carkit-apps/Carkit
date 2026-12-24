@@ -1,0 +1,10 @@
+local.json
+dist/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.tmp
+SECRETS
+signing/
+docs-shots/

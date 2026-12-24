@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The stuck-connection repair. Its own file so that it merges with the redesign. -->
+<resources>
+    <string name="wifi_repair_stuck">Repair a stuck Wi-Fi connection</string>
+    <string name="wifi_repair_stuck_sub">The car sometimes shows Wi-Fi as connected without a working connection; Carkit reconnects, then switches Wi-Fi off and on</string>
+</resources>

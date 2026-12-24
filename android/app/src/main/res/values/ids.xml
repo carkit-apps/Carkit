@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="rb_adb_request" type="id" />
+    <item name="rb_adb_home" type="id" />
+    <item name="rb_adb_always" type="id" />
+    <item name="rb_adb_off" type="id" />
+    <item name="rb_ls_mic" type="id" />
+    <item name="rb_ls_call" type="id" />
+    <item name="rb_ls_search" type="id" />
+    <item name="rb_ls_camcorder" type="id" />
+    <item name="rb_ls_raw" type="id" />
+    <!-- 0.7.0: Home Wi-Fi's "When" -->
+    <item name="rb_wifi_plugged" type="id" />
+    <item name="rb_wifi_always" type="id" />
+    <item name="rb_awake_plugged" type="id" />
+    <item name="rb_awake_always" type="id" />
+    <!-- 0.9.0: Comfort, the massage's strength per seat -->
+    <item name="rb_md_low" type="id" />
+    <item name="rb_md_medium" type="id" />
+    <item name="rb_md_high" type="id" />
+    <item name="rb_mp_low" type="id" />
+    <item name="rb_mp_medium" type="id" />
+    <item name="rb_mp_high" type="id" />
+</resources>

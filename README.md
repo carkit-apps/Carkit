@@ -1,0 +1,116 @@
+# Carkit
+
+**An app for the head unit of the Geely EX5: small fixes and extras that the car does not have.**
+
+> **Experimental, and not tested in your car.** Carkit talks to the car and changes how some things
+> behave. No version of the car's software is supported, and it may not work in yours. The maker of the car has nothing to
+> do with it.
+> You use it at your own risk: read [No warranty, no liability](#no-warranty-no-liability) first. Carkit shows the same text
+> at its first start and does nothing before you accept it.
+
+## No warranty, no liability
+
+This is the text that Carkit asks you to accept at its first start:
+
+> Carkit is a free hobby project for research and testing. The maker of your car has not made it, checked it or approved it.
+>
+> It was **not tested in your car**. Cars and their software differ, also between versions and regions: yours may react differently.
+>
+> It changes how the car behaves. It can fail at any moment, drain the battery, cause damage or affect your warranty. Do not set it up while driving, never rely on it for safety, and follow the law where you drive.
+>
+> **You use it entirely at your own risk.** It is provided "as is", with all its faults and without any warranty. You stay responsible for the car, for your driving and for the safety of everyone in and around the car.
+>
+> To the fullest extent the law allows, the authors are not liable for any injury, death, damage, loss, cost or fine, direct or indirect, whatever the cause, including negligence, even if they were told it could happen. If others make a claim because of how you used Carkit, you answer for it, not the authors.
+
+## What it does
+
+Every function has its own page and its own switch. In a new install most of them are off. These are on, and you can
+switch them off: pressing unlock twice on the key stops a charge, Android Auto and your home Wi-Fi take turns (once you
+have entered the Wi-Fi's name), and a stuck Wi-Fi connection is repaired. The car's ADB is left as it is until you choose
+otherwise on the page ADB access.
+
+| Page | What it is for |
+|---|---|
+| **Charging** | Stops AC charging at the level you set, with a full charge every so many days. Stop and start by hand, by the key, or when a door opens. A daily record of the battery's capacity. |
+| **Android Auto** | Lets Android Auto and your home Wi-Fi take turns with the one Wi-Fi radio. *No restrictions while driving* (for the passenger, with a warning of its own): Android Auto is told that the car is parked. |
+| **Loudspeaker** | Talk to people outside through the car's outside speaker, only while the car stands still. |
+| **Lights** | Ambient light from sunset to sunrise, or with the headlamps. The screen's night look by sunrise and sunset. |
+| **Comfort** | Rapid cooling when you drive off. Seat massage, but not at every trip. |
+| **Car appearance** | Another colour or pattern for the 3D car of the 360° view. Or a sleigh. |
+| **Home Wi-Fi** | Keeps Wi-Fi on while the car charges at home, repairs a stuck connection, can keep the car awake. |
+| **Home Assistant** | Sends the car's state to your own MQTT broker, on your home Wi-Fi only. |
+| **ADB access** | ADB has no password on this car. If you want, Carkit keeps it closed and opens it only when a computer that you paired asks (*When Carstick asks*), with the script `tools\adb-open.ps1`. [Carstick](https://github.com/carkit-apps/Carstick), an app store for the car on a Windows computer, does the same by itself; you don't need it. |
+
+**With Custom Profiles** (an app by somebody else): Carkit follows the driver chosen there, and waits wherever Custom
+Profiles already does the same thing. The two never work on one thing at the same time.
+
+**What leaves the car:** nothing, except what you set up yourself (Home Assistant), and a few map pictures from
+OpenStreetMap when you look at your home location on the map. No account, no statistics, no update check.
+
+## Will it work in my car?
+
+Only in an EX5, if at all. Carkit uses the vehicle service that the EX5's head unit runs on `localhost:40004`, and
+property numbers that are not documented. They may differ between versions of the car's software and between regions, even
+where the version has the same name, so **some or all of it may not work, or do something else, in yours**.
+*No restrictions while driving* checks the car's Android Auto app byte for byte and does nothing when it is another
+version. Some functions need root through the car's own ADB, which your car may not give.
+
+Do not install it in another model.
+
+## Install
+
+ADB has to be open once. How to open it in your car is outside this project.
+
+1. Take the APK from the Releases, or [build it](#build).
+2. `adb install -r carkit.apk`
+3. Open Carkit and read and accept the text. The Overview then says which permissions are missing. **Give them now** lets
+   Carkit take them through the car's own ADB, while that is open.
+
+By hand (the EX5 runs its apps as Android user 10):
+
+```
+adb shell pm grant --user 10 dev.ex5.carkit android.permission.WRITE_SECURE_SETTINGS
+adb shell pm grant --user 10 dev.ex5.carkit android.permission.ACCESS_FINE_LOCATION
+adb shell pm grant --user 10 dev.ex5.carkit android.permission.ACCESS_BACKGROUND_LOCATION
+adb shell pm grant --user 10 dev.ex5.carkit android.permission.DUMP
+adb shell pm grant --user 10 dev.ex5.carkit android.permission.PACKAGE_USAGE_STATS
+```
+
+| Permission | For |
+|---|---|
+| WRITE_SECURE_SETTINGS | ADB access: opening and closing ADB. Nothing else is written with it. |
+| Location, also in the background | The name of the Wi-Fi (Android hides it otherwise), and the place for sunrise and sunset. |
+| DUMP, PACKAGE_USAGE_STATS | Seeing whether the car's Camping mode runs, before Carkit keeps the car awake. |
+| Microphone (asked on its page) | Loudspeaker, only while you talk. |
+
+**Remove it:** switch off *No restrictions while driving* and put the original car look back, then uninstall Carkit as any
+app. A restart of the head unit undoes both as well.
+
+## Known limits
+
+- No car, region or software version is promised to work.
+- The stop at the charge limit works on AC. At a fast charger the car decides.
+- The head unit switches itself off some minutes after the car. Carkit then does nothing until it wakes.
+- The APK is signed with the public test key that this head unit expects of its apps. Anyone can sign with that key, so
+  take the APK from a place you trust, or build it yourself.
+
+## Build
+
+Windows, PowerShell, a JDK 17 or later, and the Android SDK (platform 34). Copy `local.example.json` to `local.json` and
+fill in the folders. The signing key is Android's public test key, `testkey.pk8` and `testkey.x509.pem` from
+[AOSP](https://android.googlesource.com/platform/build/+/refs/heads/main/target/product/security/).
+
+```powershell
+.\build.ps1            # desk tests, then dist\carkit-<version>.apk
+.\build.ps1 -Own       # also with what does not work yet (a new trip at each drive)
+```
+
+The scripts `tests\emulator*.ps1` run the app on a throwaway Android 11 emulator against a pretend car
+(`tests\fake_vhal.py`). They are never for a real car. Some need older APKs, or files of the car, that are not here.
+
+## Licence
+
+[GPL-3.0](LICENSE). The libraries inside are under the Apache License 2.0: [licenses/THIRD-PARTY.md](licenses/THIRD-PARTY.md).
+
+Geely, EX5, Flyme, Android Auto, Home Assistant and Custom Profiles are names of their owners, used here only to say what
+Carkit works with.
