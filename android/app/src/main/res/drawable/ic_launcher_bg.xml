@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 0.8.3: the adaptive icons' full-bleed background: a graphite tile, a little lighter at the top (logo and state icons). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="270" android:startColor="#2E3946" android:endColor="#141A21" />
+</shape>
