@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 0.8.3: the logo as a rounded tile for the screen itself (the rail's title), the same on every launcher: the
+     adaptive icon's background and foreground, the foreground's 108 dp canvas drawn so its middle 72 fills the tile (64 dp, shown with fitXY). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="14dp" />
+            <gradient android:angle="270" android:startColor="#2E3946" android:endColor="#141A21" />
+        </shape>
+    </item>
+    <item android:left="-16dp" android:top="-16dp" android:right="-16dp" android:bottom="-16dp" android:drawable="@drawable/ic_launcher_fg" />
+</layer-list>

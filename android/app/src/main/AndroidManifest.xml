@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- The car's vehicle service is reached over gRPC on localhost:40004: that needs INTERNET. The only other
+         connection is the Home Assistant bridge's, when it is switched on (off by default): to the MQTT broker set
+         on its card, over the home Wi-Fi only (0.8.7: encrypted whenever the broker can). 0.8.7: "Show on a map" asks
+         openstreetmap.org for a few map pictures, only when it is tapped. 0.6.0: the Loudspeaker reaches the instrument cluster over SSH
+         (198.18.44.2:22), only while Talk is on or a check of the cluster was asked for. -->
+    <!-- 0.7.4: the charging state Carkit sends to DzB's "Charging" tile (dev.ex5.carkit.CHARGE_STATE, DzB Patch) is heard
+         only from a sender holding this permission, which only apps signed as Carkit get. -->
+    <permission android:name="dev.ex5.carkit.permission.CHARGE_BUTTON" android:protectionLevel="signature" />
+    <uses-permission android:name="dev.ex5.carkit.permission.CHARGE_BUTTON" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- "Keep ADB open" writes one setting, Settings.Global adb_enabled (1; and 0 away from the home Wi-Fi in the mode
+         "only on the home Wi-Fi"). An app cannot take this permission by itself: it is given once over ADB
+         (pm grant dev.ex5.carkit android.permission.WRITE_SECURE_SETTINGS). Without it that function only reports. -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
+    <!-- "Ambient lights": the place for the sunrise and sunset times, from Android's last known location (never a new
+         GPS request). 0.8.7: "Set to here" (the home location) asks for positions only while its dialog is open. A runtime permission: given over ADB (pm grant ... ACCESS_FINE_LOCATION), or the card falls
+         back to the place typed in. "Wi-Fi at home" needs it too: Android hands out Wi-Fi scan results only to apps
+         that hold it. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- "Keep ADB open" and the home check: Android 11 hides the connected Wi-Fi's name from an app without background
+         location while none of its screens is in front (seen on the car). Given once over ADB
+         (pm grant ... ACCESS_BACKGROUND_LOCATION). At target SDK 28 Android adds it to the app's requests by itself
+         (a split permission of ACCESS_FINE_LOCATION), which is why the grant worked on the car with 0.3.0; declared
+         here so that the request is written down. It changes nothing else. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <!-- "Wi-Fi at home": read Wi-Fi's state and scan results, switch it on, hold a Wi-Fi lock. Ordinary permissions,
+         given at install. -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <!-- "Keep ADB open", mode "only on the home Wi-Fi": Android's network callbacks tell it when a Wi-Fi network comes
+         or goes. An ordinary permission, given at install. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- "Android Auto and the home Wi-Fi" (0.5.0): is the phone connected by Bluetooth (the "Android Auto did not
+         start" notification is shown only then). An ordinary permission, given at install. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <!-- "Loudspeaker" (0.6.0): the car's microphone, live, through the outside (AVAS) speaker. A runtime permission:
+         asked on the Loudspeaker page at the first Talk, or given once over ADB (pm grant ... RECORD_AUDIO). The
+         microphone is open only while Talk is on and that page is in front. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- "Keep the car awake at home" (0.8.0): Android's list of activities (dumpsys activity activities), only to see
+         whether the car's own Camping mode runs; Carkit never switches the car's Parking Comfort off under it. A
+         development permission, given once over ADB (pm grant ... android.permission.DUMP); without it that function
+         never holds the car. The activity manager answers a dump only to a caller that also holds PACKAGE_USAGE_STATS
+         (also a development permission, given the same way). -->
+    <uses-permission android:name="android.permission.DUMP" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+
+    <application
+        android:name=".App"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="false"
+        android:theme="@style/AppTheme"
+        android:usesCleartextTraffic="true"
+        tools:ignore="OldTargetApi">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity>
+
+        <!-- 0.11.0: Android's own question before Carkit may copy the other apps' sound (Loudspeaker, "Car sound"). -->
+        <activity
+            android:name=".speaker.ProjectionActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- 0.10.1: the terms, once, before anything else (core/Consent). -->
+        <activity
+            android:name=".ConsentActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:exported="false" />
+
+        <!-- 0.7.4, the charging button: no screen of its own (Theme.NoDisplay). It hands the tap to the service, which
+             reads the state at that moment: charging, it stops; stopped by hand below the limit, it starts again;
+             otherwise nothing; a short message says what happened. Its own task, so that it never brings Carkit's main
+             screen up. In the Apps list it is one of the ChargingButton* aliases below, whose icon and label show the
+             state (Carkit enables one at a time: charge/ChargeButton.showOwn). -->
+        <activity
+            android:name=".StopChargingActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:icon="@mipmap/ic_button_unknown"
+            android:label="@string/charge_button_unknown"
+            android:launchMode="singleInstance"
+            android:noHistory="true"
+            android:taskAffinity="dev.ex5.carkit.stopcharging"
+            android:theme="@android:style/Theme.NoDisplay">
+            <!-- DzB Patch's "Charging" tile's tap (extra "who"). -->
+            <intent-filter>
+                <action android:name="dev.ex5.carkit.CHARGE_BUTTON" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <!-- A stop only, never a start (the pinned shortcut; up to 0.7.4 also a small app's request). -->
+            <intent-filter>
+                <action android:name="dev.ex5.carkit.STOP_CHARGING_ONLY" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <!-- One entry in the Apps list, its icon and label the state (ChargeLimiter.buttonState); "Unknown" until Carkit has
+             read the car once. -->
+        <activity-alias
+            android:name=".ChargingButtonUnknown"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_button_unknown"
+            android:label="@string/charge_button_unknown"
+            android:targetActivity=".StopChargingActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".ChargingButtonCharging"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_button_charging"
+            android:label="@string/charge_button_charging"
+            android:targetActivity=".StopChargingActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".ChargingButtonStopped"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_button_stopped"
+            android:label="@string/charge_button_stopped"
+            android:targetActivity=".StopChargingActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".ChargingButtonCharged"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_button_charged"
+            android:label="@string/charge_button_charged"
+            android:targetActivity=".StopChargingActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".ChargingButtonIdle"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_button_idle"
+            android:label="@string/charge_button_idle"
+            android:targetActivity=".StopChargingActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".ChargingButtonUnplugged"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_button_unplugged"
+            android:label="@string/charge_button_unplugged"
+            android:targetActivity=".StopChargingActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <service
+            android:name=".core.CoreService"
+            android:exported="false" />
+
+        <!-- The Home Assistant bridge, in its own process. Bound by the app's service only while the bridge is
+             switched on (off by default): never started at boot by itself, not exported, no intent filter. -->
+        <service
+            android:name=".ha.HaService"
+            android:exported="false"
+            android:process=":ha" />
+
+        <!-- directBootAware only for LOCKED_BOOT_COMPLETED (0.6.6): it comes earlier than BOOT_COMPLETED; the receiver
+             does nothing with it unless the user's storage is unlocked and the Android Auto patch is switched on. -->
+        <receiver
+            android:name=".core.BootReceiver"
+            android:directBootAware="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 0.7.4: DzB Patch's "Charging" tile asks for the charging state; the answer goes to DzB's package only. -->
+        <receiver
+            android:name=".charge.StateRequestReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="dev.ex5.carkit.CHARGE_STATE_REQUEST" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".charge.AlarmReceiver"
+            android:exported="false" />
+
+        <!-- Settings and status over ADB, for the tests and for a look from the laptop. Only a sender that holds
+             DUMP can reach it: the shell (adb) and the system, no ordinary app. -->
+        <receiver
+            android:name=".core.DebugReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="dev.ex5.carkit.debug.SET" />
+                <action android:name="dev.ex5.carkit.debug.STATUS" />
+            </intent-filter>
+        </receiver>
+
+        <!-- The app's log files over ADB without root, read-only, for the same senders only. -->
+        <provider
+            android:name=".core.LogProvider"
+            android:authorities="dev.ex5.carkit.logs"
+            android:exported="true"
+            android:readPermission="android.permission.DUMP"
+            android:writePermission="android.permission.DUMP" />
+
+        <!-- "ADB on request" (0.5.0): the secret for tools\adb-open.ps1, read over ADB with
+             "content read" on the uri content://dev.ex5.carkit.secrets/adb. DUMP keeps ordinary apps out; the provider also
+             answers only the shell (uid 2000) and root (uid 0), and logs every fetch. -->
+        <provider
+            android:name=".adb.SecretsProvider"
+            android:authorities="dev.ex5.carkit.secrets"
+            android:exported="true"
+            android:readPermission="android.permission.DUMP"
+            android:writePermission="android.permission.DUMP" />
+    </application>
+</manifest>
