@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Car appearance (ui/LookSection, look/). Kept apart from strings.xml so that the redesign and this page merge
+     without conflicts. -->
+<resources>
+    <string name="look_title">Car appearance</string>
+
+    <string name="look_state_original">Original look</string>
+    <string name="look_state_auto">put back after each restart</string>
+    <string name="look_state_applying">Applying… the 360 view restarts</string>
+    <string name="look_state_failed">Couldn\'t apply: %1$s</string>
+    <string name="look_state_other">Another look is on the car (put on by Carstick?)</string>
+
+    <string name="look_preview">Preview</string>
+    <string name="look_preview_caption">In the car this shows in the 360 view.</string>
+    <string name="look_preview_none">The preview needs the car\'s own top view. It shows once Carkit has read it from the car.</string>
+
+    <string name="look_choose">Choose</string>
+    <string name="look_model">Model</string>
+    <string name="look_model_car">Car</string>
+    <string name="look_model_sleigh">Santa\'s sleigh</string>
+    <string name="look_colour">Colour</string>
+    <string name="look_custom">Custom…</string>
+    <string name="look_sleigh_red">Santa\'s sleigh comes in red only.</string>
+    <string name="look_pattern">Pattern</string>
+
+    <string name="look_apply_group">On the car</string>
+    <string name="look_apply_title">Apply to the car</string>
+    <string name="look_apply_sub">Only in P. The 360 view and parking cameras restart for a few seconds</string>
+    <string name="look_apply">Apply to the car</string>
+    <string name="look_original">Back to original</string>
+    <string name="look_why_p">Shift to P first</string>
+    <string name="look_why_same">Already on the car</string>
+    <string name="look_why_busy">Applying…</string>
+    <string name="look_now">On the car now: %1$s</string>
+    <string name="look_auto_title">Put this look back after every restart</string>
+    <string name="look_auto_sub">A restart of the car brings back the original. Carkit puts your look back once the car is in P</string>
+
+    <string name="look_confirm_title">Apply this look?</string>
+    <string name="look_confirm_body">The 360 view and the parking cameras restart for a few seconds. Don\'t drive off until they are back.</string>
+    <string name="look_confirm_ok">Apply</string>
+    <string name="look_original_confirm_title">Back to the original look?</string>
+    <string name="look_cancel">Cancel</string>
+
+    <string name="look_custom_title">Custom colour</string>
+    <string name="look_custom_hex">Colour code, like #C8141C</string>
+    <string name="look_custom_bad">Write six hex digits, like #C8141C</string>
+    <string name="look_custom_ok">Use this colour</string>
+
+    <string name="look_about_1">The same as Carstick\'s Car look, done by Carkit on the car itself: the new paint is made here, copied to /data/local/tmp/avmlook and laid over the 360 view\'s own files (bind mounts, as root through the head unit\'s own ADB). The car\'s own files in /vendor are never written.</string>
+    <string name="look_about_2">The 360 view reads its files when it starts, so it is restarted after each change: that also restarts the parking cameras for a few seconds, which is why it only happens in P. A restart of the car always brings back its own look.</string>
+    <string name="look_about_3">If \"Put this look back after every restart\" is on here, switch Carstick\'s own \"put this look back by itself\" off, so that the two apps don\'t both do it.</string>
+</resources>

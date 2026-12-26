@@ -1,0 +1,68 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Version: one place. build.ps1 reads it from here for the file name.
+def appVersionName = '0.11.3'
+def appVersionCode = 40
+
+android {
+    namespace 'dev.ex5.carkit'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'dev.ex5.carkit'
+        minSdk 28
+        // Android 9 (API 28), not 30: Android 10 and later let an app switch Wi-Fi on or off (setWifiEnabled) only
+        // when it targets Android 9 or older, or is part of the system. "Wi-Fi on while charging at home" needs it,
+        // and this way it needs no extra permission. Nothing else in the app depends on the target.
+        targetSdk 28
+        versionCode appVersionCode
+        versionName appVersionName
+        // 0.10.0: what doesn't work yet (a new Current Trip by hand or at each drive) is only in the build made with -Own:
+        // gradlew -PcarkitOwn (build.ps1 -Own)
+        buildConfigField 'boolean', 'OWN', project.hasProperty('carkitOwn').toString()
+    }
+
+    buildTypes {
+        release {
+            // Not shrunk: the code is small and a first run on the car must give readable stack traces.
+            minifyEnabled false
+            // Signed afterwards by build.ps1 with the key every app for this head unit carries.
+            signingConfig null
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/INDEX.LIST', 'META-INF/*.kotlin_module', 'META-INF/io.netty.versions.properties']
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+        unitTests.all { maxParallelForks = 3 }     // 0.10.0: the test classes side by side
+    }
+}
+
+dependencies {
+    // gRPC only as a transport to the car's vehicle service on localhost:40004. The few messages are written and
+    // read by hand (vhal/Proto.java), so no protobuf library and no code generator are needed.
+    implementation 'io.grpc:grpc-okhttp:1.62.2'
+
+    testImplementation 'junit:junit:4.13.2'
+}

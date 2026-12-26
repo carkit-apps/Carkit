@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Night colours (0.8.3): a near-black surface with cards clearly lighter than it, the blue lifted so it reads on
+     dark; the switch in Flyme's night colours (control_switch_*.png, night). -->
+<resources>
+    <color name="bg">#0B0E12</color>
+    <color name="rail_selected">#1A2028</color>
+    <color name="tile">#1C2129</color>
+    <color name="tile_pressed">#262C35</color>
+    <color name="line">#2B323B</color>
+    <color name="field">#2B323C</color>
+    <color name="text">#EDF0F4</color>
+    <color name="dim">#A3ACB7</color>
+    <color name="faint">#78828D</color>
+    <color name="icon">#D5DAE1</color>
+    <color name="badge">#2B323C</color>
+    <color name="accent">#3D8EFF</color>
+    <color name="accent_soft">#172D4D</color>
+    <color name="on_accent">#FFFFFF</color>
+    <color name="switch_on">#1368FB</color>
+    <color name="track_off">#404347</color>
+    <color name="thumb_on">#E7F0FF</color>
+    <color name="thumb_off">#ECECED</color>
+    <color name="seg_selected">#48515D</color>
+    <color name="seg_stroke">#58626F</color>
+    <color name="shadow">#000000</color>
+    <color name="good">#5CCB8A</color>
+    <color name="good_fill">#1E9A55</color>
+    <color name="good_soft">#173325</color>
+    <color name="warn">#F0B45A</color>
+    <color name="warn_fill">#D98A12</color>
+    <color name="warn_soft">#33281A</color>
+    <color name="bad">#FF8A80</color>
+    <color name="bad_soft">#3A1F1E</color>
+    <color name="code_bg">#232A32</color>
+</resources>
