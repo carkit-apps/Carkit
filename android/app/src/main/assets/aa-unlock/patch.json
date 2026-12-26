@@ -1,0 +1,39 @@
+{
+  "variant": "receiver 260430, gear P",
+  "target": "/system_ext/app/XCAndroidAuto/XCAndroidAuto.apk",
+  "package": "com.ecarx.android.auto",
+  "dir": "/data/local/tmp/aa-unlock",
+  "file": "XCAndroidAuto.apk",
+  "size": 28400048,
+  "originalSha256": "9ed9deebdcd9d84bad2bbf7d583c07125bd4f671d96d137b00d8e6002d38bc47",
+  "patchedSha256": "7e329d6750aa99e95f615397833ee775146661609ae27aed4f1fc660404dd48a",
+  "scriptSha256": "ef94b9bd9fc7568b5083bdbbff4a82727a23868631bbcef0c1c1fd7722bf4500",
+  "replacesEarlier": [
+    "2f279ba5756ad772eae7dcc3d0e802ec3d348248be03095b3b6bfec5aa016664",
+    "afbbb8a13edb11d97f984e40069de485b8b49170e2f0730bed0d3ca9d86f5c43",
+    "0e9f8bf5d3f0aefc720b19696e8c7349f939a8b68b29a30cc898a0d663a14b7c"
+  ],
+  "regions": [
+    {
+      "offset": 1742,
+      "length": 4
+    },
+    {
+      "offset": 1784,
+      "length": 24
+    },
+    {
+      "offset": 3157240,
+      "length": 1
+    },
+    {
+      "offset": 3160018,
+      "length": 3
+    },
+    {
+      "offset": 28360886,
+      "length": 4
+    }
+  ],
+  "bytesChanged": 35
+}

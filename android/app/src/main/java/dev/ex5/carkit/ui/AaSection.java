@@ -1,0 +1,201 @@
+package dev.ex5.carkit.ui;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.Switch;
+import android.widget.TextView;
+
+import org.json.JSONObject;
+
+import java.util.Locale;
+
+import dev.ex5.carkit.R;
+import dev.ex5.carkit.aaunlock.AaUnlockModule;
+import dev.ex5.carkit.aaunlock.AaUnlockSettings;
+import dev.ex5.carkit.core.CoreService;
+import dev.ex5.carkit.wifi.WifiSettings;
+
+/**
+ * Android Auto (0.7.0, split from "Wi-Fi & Android Auto"): Start Android Auto, what the car's one Wi-Fi is used for
+ * now, a link to the home rule (on the Home Wi-Fi page), and passenger typing with its confirm dialogs.
+ */
+public final class AaSection extends Section {
+    private final AaUnlockSettings aaUnlock;
+    private final WifiSettings wifi;
+    private Kit.Hero hero;
+    private Button btStart, btToWifi;
+    private Kit.Row rowRadio, rowLink, rowUnlockNow;
+    private Switch swUnlockAa;
+    private Kit.SubGroup unlockGroup;
+    private Button btTryAgain;
+    private TextView details;
+
+    public AaSection(Activity act, Kit k, Host host) {
+        super("aa", R.drawable.ic_android_auto, act.getString(R.string.nav_aa), act, k, host);
+        aaUnlock = new AaUnlockSettings(act);
+        wifi = new WifiSettings(act);
+    }
+
+    @Override protected View build() {
+        LinearLayout page = page();
+        btStart = k.button(act.getString(R.string.aa_to_aa), true, v -> act(Contract.aaToAa()));
+        hero = k.hero(R.drawable.ic_android_auto, act.getString(R.string.aa_title), btStart);
+        page.addView(hero.view);
+
+        // ---- A: the car's Wi-Fi
+        LinearLayout a = k.card(act.getString(R.string.aa_group_radio));
+        btToWifi = k.button(act.getString(R.string.aa_to_wifi), false, v -> act(Contract.aaToWifi()));
+        rowRadio = k.row(act.getString(R.string.aa_radio), "", btToWifi);
+        Kit.Note note = k.note(act.getString(R.string.aa_radio_note));
+        rowLink = k.link(act.getString(R.string.aa_link_home), "", () -> host.openAt("wifi", "park"));
+        k.rows(a, rowRadio.view, note.view, rowLink.view);
+        page.addView(a, gapTop());
+
+        // ---- B: no restrictions while driving (passenger use). Turning it on or off asks first: Android Auto restarts at once.
+        LinearLayout b = k.card(act.getString(R.string.aaunlock_group));
+        swUnlockAa = k.toggle(on -> {
+            k.check(swUnlockAa, !on);
+            if (!on && !unlockAaRestartFollows(Snap.take(act, true))) { setUnlockAa(false, false); return; }
+            if (on) {
+                k.confirm(act.getString(R.string.aaunlock_confirm_title), true, act.getString(R.string.aaunlock_confirm_yes), 1,
+                        () -> setUnlockAa(true, true),
+                        act.getString(R.string.aaunlock_confirm_1), act.getString(R.string.aaunlock_confirm_2), act.getString(R.string.aaunlock_restart_now));
+            } else {
+                k.confirm(act.getString(R.string.aaunlock_off_confirm_title), false, act.getString(R.string.aaunlock_off_confirm_yes), 1,
+                        () -> setUnlockAa(false, true), act.getString(R.string.aaunlock_restart_now));
+            }
+        });
+        Kit.Row rowUnlock = k.row(act.getString(R.string.aaunlock_title), act.getString(R.string.aaunlock_sub), swUnlockAa);
+        k.tag(rowUnlock, Tried.AA_NO_RESTRICTIONS);
+        Kit.Note warn = k.note(act.getString(R.string.aaunlock_warning));
+        unlockGroup = k.subGroup();
+        btTryAgain = k.button(act.getString(R.string.aaunlock_try_again), false, v -> {
+            CoreService.start(act, new Intent(AaUnlockModule.ACTION_SETTINGS).putExtra(AaUnlockModule.EXTRA_TRY_AGAIN, true));
+            refresh(Snap.take(act, true));
+        });
+        rowUnlockNow = k.child(act.getString(R.string.aaunlock_status), "", btTryAgain);
+        k.children(unlockGroup, rowUnlockNow.view);
+        k.rows(b, rowUnlock.view);
+        b.addView(unlockGroup.view);
+        b.addView(warn.view);
+        page.addView(b, gapTop());
+
+        about(page, act.getString(R.string.aa_note));
+        Kit.Expander tech = details(page, act.getString(R.string.aa_tech), act.getString(R.string.aaunlock_note));
+        details = k.paragraph("");
+        tech.body.addView(details, 0);
+        return page;
+    }
+
+    private void act(String action) {
+        tell(action);
+        refresh(Snap.take(act, true));
+    }
+
+    /** confirmed: the person said yes to "Android Auto restarts now": the module restarts it at once. */
+    private void setUnlockAa(boolean on, boolean confirmed) {
+        aaUnlock.setOn(on);
+        k.check(swUnlockAa, on);
+        CoreService.start(act, new Intent(AaUnlockModule.ACTION_SETTINGS).putExtra(AaUnlockModule.EXTRA_CONFIRMED, confirmed));
+        refresh(Snap.take(act, true));
+    }
+
+    /**
+     * Turning off restarts Android Auto when the patch is mounted or the receiver may still run the patched code.
+     * (Turning on always does: the receiver runs all the time on the car, and Carkit cannot see other apps' processes.)
+     */
+    static boolean unlockAaRestartFollows(Snap s) {
+        JSONObject u = s.obj("aaUnlock");
+        if (u == null) return true;
+        return Snap.bool(u, "mounted", true) || Snap.bool(u, "loaded", true) || Snap.bool(u, "unloadOwed", true);
+    }
+
+    @Override public void refresh(Snap s) {
+        if (!built()) return;
+        JSONObject aa = s.obj("aa");
+        State st = state(s);
+        k.hero(hero, st);
+        String b = Snap.str(aa, "button", "");
+        boolean running = Snap.bool(aa, "session", false);
+        boolean starting = "switching".equals(b) || "waiting-phone".equals(b);
+        Kit.shown(btStart, !running && !starting);
+
+        String radio = Snap.str(aa, "radio", "");
+        String used = "aa".equals(radio) ? act.getString(R.string.aa_radio_aa)
+                : "wifi".equals(radio) ? (homeConnected(s) ? act.getString(R.string.aa_radio_home, wifi.config().home) : act.getString(R.string.aa_radio_wifi))
+                : "off".equals(radio) ? act.getString(R.string.off) : act.getString(R.string.aa_radio_unknown);
+        String where = where(aa);
+        k.sub(rowRadio, used + (where.isEmpty() ? "" : "\n" + where), R.color.dim);
+        Kit.shown(btToWifi, "aa".equals(radio));
+        boolean rule = Snap.getBool(Snap.prefs(act, "wifi"), Contract.AA_RULE, Contract.AA_RULE_DEFAULT);
+        k.sub(rowLink, act.getString(rule ? R.string.aa_link_home_on : R.string.aa_link_home_off), R.color.dim);
+
+        boolean on = aaUnlock.on();
+        k.check(swUnlockAa, on);
+        k.showGroup(unlockGroup, on);
+        State us = unlockAaState(s, on);
+        k.sub(rowUnlockNow, us.text, k.toneColor(us.tone));
+        JSONObject u = s.obj("aaUnlock");
+        String ust = Snap.str(u, "state", "");
+        Kit.shown(btTryAgain, "retry".equals(ust) || "failed".equals(ust));
+
+        Kit.put(details, (aa == null ? "" : "Now: " + Snap.pairs(aa, "homeLat", "homeLon", "position")) + (u == null ? "" : "\nWhile driving: " + Snap.pairs(u)));
+    }
+
+    private static boolean homeConnected(Snap s) {
+        JSONObject w = s.obj("wifi");
+        String c = Snap.str(w, "connected", ""), home = Snap.str(w, "home", "");
+        return !c.isEmpty() && c.equals(home) || "home-wifi".equals(Snap.str(s.obj("aa"), "state", ""));
+    }
+
+    /** "In P · 3 m from home". */
+    private static String where(JSONObject aa) {
+        if (aa == null) return "";
+        StringBuilder b = new StringBuilder();
+        String gear = Snap.str(aa, "gear", "");
+        if (!gear.isEmpty()) b.append("P".equals(gear) ? "In P" : "Gear " + gear);
+        if (aa.has("distanceM") && !aa.isNull("distanceM")) {
+            long d = Snap.num(aa, "distanceM", 0);
+            if (b.length() > 0) b.append(" · ");
+            b.append(d >= 1000 ? Kit.unit(String.format(Locale.US, "%.1f", d / 1000f), "km") : Kit.unit(String.valueOf(d), "m")).append(" from home");
+        }
+        return b.toString();
+    }
+
+    /** Android Auto in one line (its header and the Overview tile). */
+    public static State state(Snap s) {
+        JSONObject a = s.obj("aa");
+        if (a == null) return State.of(false, s.ctx.getString(R.string.starting), Kit.NEUTRAL);
+        String b = Snap.str(a, "button", "");
+        long at = Snap.num(a, "buttonAt", 0);
+        boolean fresh = at > 0 && System.currentTimeMillis() - at < 10 * 60_000;
+        if ("switching".equals(b)) return State.of(true, "Starting…", Kit.NEUTRAL);
+        if ("waiting-phone".equals(b)) return State.of(true, "Waiting for the phone…", Kit.NEUTRAL);
+        if (Snap.bool(a, "session", false)) return State.of(true, "Running", Kit.GOOD);
+        if ("failed".equals(b) && fresh) {
+            String t = Snap.str(a, "buttonText", "");
+            return State.of(false, t.isEmpty() ? "Didn't start" : "Didn't start: " + lower(t), Kit.WARN);
+        }
+        if ("wifi".equals(Snap.str(a, "radio", ""))) return State.of(false, "Not running · on your home Wi-Fi", Kit.NEUTRAL);
+        return State.of(false, "Not running", Kit.NEUTRAL);
+    }
+
+    /** Passenger typing in one line, from the status JSON ("aaUnlock"). */
+    static State unlockAaState(Snap s, boolean on) {
+        JSONObject u = s.obj("aaUnlock");
+        if (u == null) return State.of(on, on ? "Setting up…" : "Off", Kit.NEUTRAL);
+        String st = Snap.str(u, "state", "");
+        switch (st) {
+            case "active": return State.of(true, "Active", Kit.GOOD);
+            case "retry": return State.of(true, "Didn't work, trying again by itself", Kit.WARN);
+            case "failed": return State.of(true, "Didn't work", Kit.WARN);
+            case "off": case "": return State.of(on, on ? "Setting up…" : "Off", Kit.NEUTRAL);
+            default: return State.of(on, on ? "Setting up…" : "Off", Kit.NEUTRAL);
+        }
+    }
+
+    private static String lower(String t) { return t.isEmpty() ? t : Character.toLowerCase(t.charAt(0)) + t.substring(1); }
+}
