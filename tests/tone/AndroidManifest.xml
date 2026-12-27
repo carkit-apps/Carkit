@@ -1,0 +1,3 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="t.tone">
+<uses-sdk android:minSdkVersion="29" android:targetSdkVersion="30"/>
+<application android:label="Tone"><activity android:name=".Main" android:exported="true"/></application></manifest>

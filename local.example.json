@@ -1,0 +1,6 @@
+{
+  "java": "C:/path/to/a/jdk-17-or-later",
+  "androidSdk": "C:/path/to/Android/Sdk",
+  "signingDir": "C:/path/to/the/folder/with/testkey.pk8",
+  "car": "192.168.1.23"
+}
