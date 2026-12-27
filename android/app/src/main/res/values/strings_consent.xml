@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The page to accept before the first use (ConsentActivity). A change in substance: raise core/Consent.TERMS, and change
+     DISCLAIMER.md with it. -->
+<resources>
+    <string name="consent_title">Experimental software: read this before you use it</string>
+    <string name="consent_1">Carkit is a free hobby project for research and testing. The maker of your car has not made it, checked it or approved it.</string>
+    <string name="consent_2"><![CDATA[It was <b>not tested in your car</b>. Cars and their software differ, also between versions and regions: yours may react differently.]]></string>
+    <string name="consent_3">It changes how the car behaves. It can fail at any moment, drain the battery, cause damage or affect your warranty. Do not set it up while driving, never rely on it for safety, and follow the law where you drive.</string>
+    <string name="consent_4"><![CDATA[<b>You use it entirely at your own risk.</b> It is provided “as is”, with all its faults and without any warranty. You stay responsible for the car, for your driving and for the safety of everyone in and around the car.]]></string>
+    <string name="consent_5">To the fullest extent the law allows, the authors are not liable for any injury, death, damage, loss, cost or fine, direct or indirect, whatever the cause, including negligence, even if they were told it could happen. If others make a claim because of how you used Carkit, you answer for it, not the authors.</string>
+    <string name="consent_tick">I have read this. I understand that Carkit is experimental and was not tested in my car, and I accept the risk and these terms.</string>
+    <string name="consent_close">Close</string>
+    <string name="consent_accept">Accept and continue</string>
+</resources>
