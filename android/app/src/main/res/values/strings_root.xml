@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 0.11.6: functions that need root, on a car whose software does not give it (ui.NeedsRoot, core.Root) -->
+<resources>
+    <string name="root_short">Not possible in this car: its software gives Carkit no root access</string>
+    <string name="root_state">Not possible in this car</string>
+    <string name="root_why">Why not?</string>
+    <string name="root_title">Why is this not possible in my car?</string>
+    <string name="root_text">This function needs root access: the right to change parts of the car\'s screen that Android normally keeps closed. Your car\'s software doesn\'t give it to Carkit, so the function is switched off. Nothing was changed in your car.</string>
+    <string name="root_list">The same goes for:\n•  Android Auto: No restrictions while driving, Connect my phone\n•  Loudspeaker: Car sound, Both\n•  Car appearance\n•  Following the driver chosen in Custom Profiles</string>
+    <string name="root_later">Carkit asks the car again by itself, so the function comes back if an update of the car\'s software allows it.</string>
+    <string name="root_said">The car\'s answer: %1$s</string>
+    <string name="root_again">Check again</string>
+    <string name="root_asking">Asking the car…</string>
+    <string name="root_still">Still no root access</string>
+    <string name="root_now">Root access works now</string>
+    <string name="root_unknown">The car could not be asked. Try again later</string>
+    <string name="root_cp">Carkit can\'t follow Custom Profiles in this car</string>
+    <string name="root_cp_sub">Every driver gets the same Carkit settings. Don\'t switch on the same function in both apps: Carkit can\'t see what Custom Profiles does.</string>
+    <string name="root_ls">Only the microphone is possible in this car: its software gives Carkit no root access, which the car\'s sound needs</string>
+</resources>
