@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Carkit line icon on a 24 grid (stroke 1.8, round ends). Drawn white: the screen tints it. Android Auto: a phone
+     in front of a steering wheel. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M9.6,20.4a8.6,8.6 0 1 1 9.4,-4.6" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M3.6,11.2h5" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M11.2,11.2a1.2,1.2 0 1 0 0.01,0" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M14.5,11h5a1.2,1.2 0 0 1 1.2,1.2v8.6a1.2,1.2 0 0 1 -1.2,1.2h-5a1.2,1.2 0 0 1 -1.2,-1.2v-8.6a1.2,1.2 0 0 1 1.2,-1.2z" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M16.4,19.6h1.2" />
+</vector>
