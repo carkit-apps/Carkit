@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Day colours (0.8.3, the design): the car's own pale blue-grey surface (Flyme's fill B1, the same
+     as Custom Profiles'), near-white cards that stand clearly off it, and the car's brand blue. The switch is Flyme's
+     own: its track and thumb colours are copied from AutoSettings (fa_switch_track_on/off, control_switch_*.png).
+     The night set is in values-night: the screen follows the car's day/night (Android's UI mode). -->
+<resources>
+    <color name="bg">#D3DBE5</color>
+    <color name="rail_selected">#E4EAF1</color>
+    <color name="tile">#F9FAFC</color>
+    <color name="tile_pressed">#EDF0F5</color>
+    <color name="line">#E3E7ED</color>
+    <color name="field">#E3E8EE</color>
+    <color name="text">#15181C</color>
+    <color name="dim">#5B6570</color>
+    <color name="faint">#8A939D</color>
+    <color name="icon">#2C333B</color>
+    <color name="badge">#E3E8EE</color>
+    <color name="accent">#1368FB</color>
+    <color name="accent_soft">#DCE7FE</color>
+    <color name="on_accent">#FFFFFF</color>
+    <!-- the car's switch: a 104 x 56 rounded track, a 24 x 40 thumb -->
+    <color name="switch_on">#1368FB</color>
+    <color name="track_off">#B8BECC</color>
+    <color name="thumb_on">#FFFFFF</color>
+    <color name="thumb_off">#FFFFFF</color>
+    <!-- the segmented control: the chosen part is a raised white pill on the grey track (as Custom Profiles') -->
+    <color name="seg_selected">#FFFFFF</color>
+    <color name="seg_stroke">#CBD2DC</color>
+    <color name="shadow">#5A6B80</color>
+    <color name="good">#13834A</color>
+    <color name="good_fill">#1FA35A</color>
+    <color name="good_soft">#DDF2E5</color>
+    <color name="warn">#965700</color>
+    <color name="warn_fill">#EE9B1C</color>
+    <color name="warn_soft">#FCEDD5</color>
+    <color name="bad">#B3261E</color>
+    <color name="bad_soft">#FBE4E2</color>
+    <color name="code_bg">#E9EDF2</color>
+</resources>

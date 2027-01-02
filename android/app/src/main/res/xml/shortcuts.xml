@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 0.6.1: a long press on Carkit's icon offers "Stop charging" (launchers that support app shortcuts). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="stop_charging"
+        android:enabled="true"
+        android:icon="@mipmap/ic_stop_charging"
+        android:shortcutShortLabel="@string/stop_charging"
+        android:shortcutLongLabel="@string/stop_charging_long">
+        <intent
+            android:action="dev.ex5.carkit.STOP_CHARGING_ONLY"
+            android:targetPackage="dev.ex5.carkit"
+            android:targetClass="dev.ex5.carkit.StopChargingActivity" />
+    </shortcut>
+</shortcuts>
